@@ -360,18 +360,18 @@ class PhotoboothCamera {
 
     return new Promise((resolve) => {
       canvas.toBlob(async (blob) => {
-        const dataUrl = canvas.toDataURL('image/jpeg', 0.95);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.88);
         if (!blob) {
           return resolve({ url: dataUrl, blob: null, img: null, dataUrl });
         }
         const url = URL.createObjectURL(blob);
         const img = new Image();
-        img.src = url;
+        img.src = dataUrl;
         try {
           await img.decode();
         } catch (e) {}
-        resolve({ url, blob, img, dataUrl });
-      }, 'image/jpeg', 0.95);
+        resolve({ url: dataUrl, blobUrl: url, blob, img, dataUrl });
+      }, 'image/jpeg', 0.88);
     });
   }
 
@@ -413,18 +413,18 @@ class PhotoboothCamera {
 
     return new Promise((resolve) => {
       canvas.toBlob(async (blob) => {
-        const dataUrl = canvas.toDataURL('image/jpeg', 0.95);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.88);
         if (!blob) {
           return resolve({ url: dataUrl, blob: null, img: null, dataUrl });
         }
         const url = URL.createObjectURL(blob);
         const img = new Image();
-        img.src = url;
+        img.src = dataUrl;
         try {
           await img.decode();
         } catch (e) {}
-        resolve({ url, blob, img, dataUrl });
-      }, 'image/jpeg', 0.95);
+        resolve({ url: dataUrl, blobUrl: url, blob, img, dataUrl });
+      }, 'image/jpeg', 0.88);
     });
   }
 
@@ -452,18 +452,18 @@ class PhotoboothCamera {
           ctx.drawImage(img, crop.sx, crop.sy, crop.sWidth, crop.sHeight, 0, 0, targetWidth, targetHeight);
 
           canvas.toBlob(async (blob) => {
-            const dataUrl = canvas.toDataURL('image/jpeg', 0.95);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.88);
             if (!blob) {
               return resolve({ url: dataUrl, blob: null, img, dataUrl });
             }
             const url = URL.createObjectURL(blob);
             const decodedImg = new Image();
-            decodedImg.src = url;
+            decodedImg.src = dataUrl;
             try {
               await decodedImg.decode();
             } catch (err) {}
-            resolve({ url, blob, img: decodedImg, dataUrl });
-          }, 'image/jpeg', 0.95);
+            resolve({ url: dataUrl, blobUrl: url, blob, img: decodedImg, dataUrl });
+          }, 'image/jpeg', 0.88);
         };
         img.onerror = () => reject(new Error('Failed to load image.'));
         img.src = e.target.result;

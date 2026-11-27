@@ -148,9 +148,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function saveStripStateToSession() {
     try {
+      const safeUserPhotos = state.userPhotos.map(p => (p && !p.startsWith('blob:')) ? p : null);
+      const safeTogetherPhotos = state.togetherPhotos.map(p => (p && !p.startsWith('blob:')) ? p : null);
       const payload = {
-        userPhotos: state.userPhotos,
-        togetherPhotos: state.togetherPhotos,
+        userPhotos: safeUserPhotos,
+        togetherPhotos: safeTogetherPhotos,
         frameStyle: state.frameStyle,
         caption: captionInput ? captionInput.value : '',
         date: dateInput ? dateInput.value : '',
@@ -179,7 +181,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (Array.isArray(data.userPhotos)) {
         data.userPhotos.forEach((p, idx) => {
-          if (p) {
+          if (p && !p.startsWith('blob:')) {
             state.userPhotos[idx] = p;
             hasCustomPhotos = true;
           }
@@ -187,7 +189,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       if (Array.isArray(data.togetherPhotos)) {
         data.togetherPhotos.forEach((p, idx) => {
-          if (p) {
+          if (p && !p.startsWith('blob:')) {
             state.togetherPhotos[idx] = p;
             hasCustomPhotos = true;
           }
@@ -238,9 +240,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function syncStripToPartner() {
     if (state.mode === 'room' && room.isConnected) {
+      const safeUserPhotos = state.userPhotos.map(p => (p && !p.startsWith('blob:')) ? p : null);
+      const safeTogetherPhotos = state.togetherPhotos.map(p => (p && !p.startsWith('blob:')) ? p : null);
       room.broadcastStripState({
-        photos: state.userPhotos,
-        togetherPhotos: state.togetherPhotos,
+        photos: safeUserPhotos,
+        togetherPhotos: safeTogetherPhotos,
         frameStyle: state.frameStyle,
         caption: captionInput ? captionInput.value : '',
         date: dateInput ? dateInput.value : '',
@@ -394,12 +398,16 @@ document.addEventListener('DOMContentLoaded', () => {
     onStripStateSync: (data) => {
       if (Array.isArray(data.photos)) {
         data.photos.forEach((p, idx) => {
-          if (p) state.userPhotos[idx] = p;
+          if (p && !p.startsWith('blob:') && !state.userPhotos[idx]) {
+            state.userPhotos[idx] = p;
+          }
         });
       }
       if (Array.isArray(data.togetherPhotos)) {
         data.togetherPhotos.forEach((p, idx) => {
-          if (p) state.togetherPhotos[idx] = p;
+          if (p && !p.startsWith('blob:') && !state.togetherPhotos[idx]) {
+            state.togetherPhotos[idx] = p;
+          }
         });
       }
       if (data.frameStyle) {
@@ -507,14 +515,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
     onSlotPhotoSync: async (data) => {
       const { slotIndex, dataUrl } = data;
-      if (slotIndex !== undefined && dataUrl) {
-        state.togetherPhotos[slotIndex] = dataUrl;
-        const img = new Image();
-        img.src = dataUrl;
-        try { await img.decode(); } catch (e) {}
-        state.decodedTogetherPhotos[slotIndex] = img;
-        updateStripDOM();
-        saveStripStateToSession();
+      if (slotIndex !== undefined && dataUrl && !dataUrl.startsWith('blob:')) {
+        const currentPhoto = state.togetherPhotos[slotIndex];
+        const isPlaceholder = !currentPhoto || currentPhoto.includes('image/svg+xml');
+        if (isPlaceholder || !state.decodedTogetherPhotos[slotIndex]) {
+          state.togetherPhotos[slotIndex] = dataUrl;
+          const img = new Image();
+          img.src = dataUrl;
+          try { await img.decode(); } catch (e) {}
+          state.decodedTogetherPhotos[slotIndex] = img;
+          updateStripDOM();
+          saveStripStateToSession();
+        }
       }
     },
 
@@ -1039,7 +1051,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     try {
       const uploadRes = await PhotoboothCamera.processUploadedImage(file, 960, 720);
-      const photoUrl = (uploadRes && uploadRes.url) ? uploadRes.url : uploadRes;
+      const photoUrl = (uploadRes && uploadRes.dataUrl) ? uploadRes.dataUrl : (uploadRes && uploadRes.url ? uploadRes.url : uploadRes);
       const photoImg = (uploadRes && uploadRes.img) ? uploadRes.img : null;
       state.userPhotos[state.activeSlotIndex] = photoUrl;
       state.decodedUserPhotos[state.activeSlotIndex] = photoImg;
@@ -1182,6 +1194,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if (userImg) {
           userImg.loading = 'eager';
           userImg.decoding = 'sync';
+          userImg.onerror = () => {
+            userImg.onerror = null;
+            userImg.src = PhotoboothCamera.generatePlaceholder(i, `Pose ${i + 1}`);
+          };
           if (userImg.getAttribute('src') !== userSrc) {
             userImg.src = userSrc;
           }
@@ -1189,6 +1205,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if (partnerImg) {
           partnerImg.loading = 'eager';
           partnerImg.decoding = 'sync';
+          partnerImg.onerror = () => {
+            partnerImg.onerror = null;
+            partnerImg.src = PhotoboothCamera.generatePlaceholder(i, `Partner ${i + 1}`, true);
+          };
           if (partnerImg.getAttribute('src') !== partnerSrc) {
             partnerImg.src = partnerSrc;
           }
@@ -1202,6 +1222,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if (userImg) {
           userImg.loading = 'eager';
           userImg.decoding = 'sync';
+          userImg.onerror = () => {
+            userImg.onerror = null;
+            userImg.src = PhotoboothCamera.generatePlaceholder(i, `Pose ${i + 1}`);
+          };
           if (userImg.getAttribute('src') !== userSrc) {
             userImg.src = userSrc;
           }
@@ -1245,7 +1269,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       try {
         const uploadRes = await PhotoboothCamera.processUploadedImage(file, 960, 720);
-        const photoUrl = (uploadRes && uploadRes.url) ? uploadRes.url : uploadRes;
+        const photoUrl = (uploadRes && uploadRes.dataUrl) ? uploadRes.dataUrl : (uploadRes && uploadRes.url ? uploadRes.url : uploadRes);
         const photoImg = (uploadRes && uploadRes.img) ? uploadRes.img : null;
 
         if (state.mode === 'together' || state.mode === 'room') {
@@ -1298,41 +1322,69 @@ document.addEventListener('DOMContentLoaded', () => {
   async function captureSingleSlot(slotIndex) {
     await runCountdown(state.timerDuration);
 
-    if (state.mode === 'room' && room.isConnected && remoteWebcamEl.videoWidth) {
-      // High-res captures (960x720)
-      const userRes = await camera.captureFrameBlob(960, 720);
-      const partnerRes = await PhotoboothCamera.captureExternalVideoBlob(
-        remoteWebcamEl,
-        960,
-        720,
-        state.remoteTransform
-      );
-      state.userPhotos[slotIndex] = userRes.url || userRes.dataUrl;
+    if (state.mode === 'room' && room.isConnected) {
+      // 1. Capture local webcam
+      let userRes;
+      try {
+        if (camera.isStreaming && camera.video && camera.video.videoWidth) {
+          userRes = await camera.captureFrameBlob(960, 720);
+        } else {
+          userRes = { dataUrl: PhotoboothCamera.generatePlaceholder(slotIndex, `Pose ${slotIndex + 1}`), img: null };
+        }
+      } catch (e) {
+        userRes = { dataUrl: PhotoboothCamera.generatePlaceholder(slotIndex, `Pose ${slotIndex + 1}`), img: null };
+      }
+
+      // 2. Capture remote partner webcam
+      let partnerRes;
+      try {
+        if (remoteWebcamEl && remoteWebcamEl.videoWidth && remoteWebcamEl.readyState >= 2) {
+          partnerRes = await PhotoboothCamera.captureExternalVideoBlob(
+            remoteWebcamEl,
+            960,
+            720,
+            state.remoteTransform
+          );
+        } else {
+          partnerRes = { dataUrl: PhotoboothCamera.generatePlaceholder(slotIndex, `Partner ${slotIndex + 1}`, true), img: null };
+        }
+      } catch (e) {
+        partnerRes = { dataUrl: PhotoboothCamera.generatePlaceholder(slotIndex, `Partner ${slotIndex + 1}`, true), img: null };
+      }
+
+      const userPhotoData = userRes.dataUrl || userRes.url;
+      const partnerPhotoData = partnerRes.dataUrl || partnerRes.url;
+
+      state.userPhotos[slotIndex] = userPhotoData;
       state.decodedUserPhotos[slotIndex] = userRes.img;
-      state.togetherPhotos[slotIndex] = partnerRes.url || partnerRes.dataUrl;
+      state.togetherPhotos[slotIndex] = partnerPhotoData;
       state.decodedTogetherPhotos[slotIndex] = partnerRes.img;
 
-      // Broadcast photo to partner client
-      room.broadcastSlotPhoto({
-        slotIndex,
-        role: room.isHost ? 'host' : 'guest',
-        dataUrl: userRes.dataUrl
-      });
-    } else {
-      if (camera.isStreaming) {
-        const userRes = await camera.captureFrameBlob(960, 720);
-        state.userPhotos[slotIndex] = userRes.url || userRes.dataUrl;
-        state.decodedUserPhotos[slotIndex] = userRes.img;
-      } else {
-        const frameData = PhotoboothCamera.generatePlaceholder(slotIndex, `Captured Pose ${slotIndex + 1}`);
-        state.userPhotos[slotIndex] = frameData;
-        state.decodedUserPhotos[slotIndex] = null;
+      // Broadcast photo to partner client as fallback
+      if (userRes.dataUrl) {
+        room.broadcastSlotPhoto({
+          slotIndex,
+          role: room.isHost ? 'host' : 'guest',
+          dataUrl: userRes.dataUrl
+        });
       }
+    } else {
+      let userRes;
+      try {
+        if (camera.isStreaming && camera.video && camera.video.videoWidth) {
+          userRes = await camera.captureFrameBlob(960, 720);
+        } else {
+          userRes = { dataUrl: PhotoboothCamera.generatePlaceholder(slotIndex, `Captured Pose ${slotIndex + 1}`), img: null };
+        }
+      } catch (e) {
+        userRes = { dataUrl: PhotoboothCamera.generatePlaceholder(slotIndex, `Captured Pose ${slotIndex + 1}`), img: null };
+      }
+      state.userPhotos[slotIndex] = userRes.dataUrl || userRes.url;
+      state.decodedUserPhotos[slotIndex] = userRes.img;
     }
 
     updateStripDOM();
     saveStripStateToSession();
-    syncStripToPartner();
   }
 
   // Sequential 4-Shot Session
