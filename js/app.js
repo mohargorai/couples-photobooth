@@ -539,8 +539,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const currentRoomId = status.roomId || (room ? room.roomId : null);
 
     if (status.state === 'waiting_for_partner') {
+      if (roomControlsBar) roomControlsBar.classList.add('is-active-room');
       roomPulseDot.className = 'status-pulse is-waiting';
-      roomStatusText.textContent = status.message || 'Waiting for partner to join...';
+      roomStatusText.textContent = status.message || 'Waiting for partner';
       roomIdBadge.classList.remove('is-hidden');
       if (currentRoomId) roomCodeDisplay.textContent = currentRoomId;
       btnCreateRoom.classList.add('is-hidden');
@@ -550,6 +551,7 @@ document.addEventListener('DOMContentLoaded', () => {
         showToast('Room created! Share your invite link.');
       }
     } else if (status.state === 'connected') {
+      if (roomControlsBar) roomControlsBar.classList.add('is-active-room');
       roomPulseDot.className = 'status-pulse is-online';
       roomStatusText.textContent = 'Partner connected!';
       roomIdBadge.classList.remove('is-hidden');
@@ -559,15 +561,19 @@ document.addEventListener('DOMContentLoaded', () => {
       btnLeaveRoom.classList.remove('is-hidden');
     } else if (status.state === 'connecting' || status.state === 'reconnecting') {
       roomPulseDot.className = 'status-pulse is-waiting';
-      roomStatusText.textContent = status.message || (status.state === 'reconnecting' ? 'Reconnecting room...' : 'Connecting...');
+      roomStatusText.textContent = status.message || (status.state === 'reconnecting' ? 'Reconnecting room' : 'Connecting');
       if (currentRoomId) {
+        if (roomControlsBar) roomControlsBar.classList.add('is-active-room');
         roomIdBadge.classList.remove('is-hidden');
         roomCodeDisplay.textContent = currentRoomId;
         btnCreateRoom.classList.add('is-hidden');
         btnCopyInvite.classList.remove('is-hidden');
         btnLeaveRoom.classList.remove('is-hidden');
+      } else if (roomControlsBar) {
+        roomControlsBar.classList.remove('is-active-room');
       }
     } else {
+      if (roomControlsBar) roomControlsBar.classList.remove('is-active-room');
       roomPulseDot.className = 'status-pulse';
       roomStatusText.textContent = status.message || 'Room offline';
       roomIdBadge.classList.add('is-hidden');

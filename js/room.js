@@ -226,7 +226,7 @@ class TogetherRoom {
             this.onStatusChange({
               state: 'reconnecting',
               roomId: this.roomId,
-              message: 'Reconnecting room...'
+              message: 'Reconnecting room'
             });
             if (this.peer && !this.peer.destroyed) {
               try { this.peer.reconnect(); } catch (e) {}
@@ -242,7 +242,7 @@ class TogetherRoom {
             this.onStatusChange({
               state: 'reconnecting',
               roomId: this.roomId,
-              message: 'Reconnecting room...'
+              message: 'Reconnecting room'
             });
           }
           if (this.peer && !this.peer.destroyed) {
@@ -262,7 +262,7 @@ class TogetherRoom {
     this.isHost = true;
     this.roomId = customId || TogetherRoom.generateRoomId();
     this.saveRoomSession(this.roomId, 'host');
-    this.onStatusChange({ state: 'connecting', roomId: this.roomId, message: 'Creating your room...' });
+    this.onStatusChange({ state: 'connecting', roomId: this.roomId, message: 'Creating room' });
 
     // Prefix for namespacing on public broker
     const brokerId = `coquette-pb-${this.roomId}`;
@@ -277,7 +277,7 @@ class TogetherRoom {
       state: 'waiting_for_partner',
       roomId: this.roomId,
       inviteUrl: url.toString(),
-      message: 'Waiting for partner to join...',
+      message: 'Waiting for partner',
       showToast: !customId
     });
 
@@ -298,7 +298,7 @@ class TogetherRoom {
     this.onStatusChange({
       state: 'connecting',
       roomId: this.roomId,
-      message: "Connecting to partner's room... <3"
+      message: "Joining partner's room <3"
     });
 
     // Update browser URL query string without reloading
@@ -329,7 +329,7 @@ class TogetherRoom {
       this.onStatusChange({
         state: 'connecting',
         roomId: this.roomId,
-        message: "Connecting to partner's room... <3"
+        message: "Joining partner's room <3"
       });
 
       try {
@@ -357,7 +357,7 @@ class TogetherRoom {
         this.onStatusChange({
           state: 'waiting_for_partner',
           roomId: this.roomId,
-          message: 'Waiting for partner to join...'
+          message: 'Waiting for partner'
         });
       }
     };
@@ -431,7 +431,7 @@ class TogetherRoom {
             this.onStatusChange({
               state: 'waiting_for_partner',
               roomId: this.roomId,
-              message: 'Waiting for partner to join...'
+              message: 'Waiting for partner'
             });
           }
         }
@@ -794,7 +794,7 @@ class TogetherRoom {
       this.onStatusChange({
         state: 'waiting_for_partner',
         roomId: this.roomId,
-        message: 'Waiting for partner to join...'
+        message: 'Waiting for partner'
       });
     } else {
       this.onStatusChange({

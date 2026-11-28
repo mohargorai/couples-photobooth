@@ -461,6 +461,31 @@ const pass9Success = hasHighResBlobCapture && hasCanonicalGeometry && hasCssAspe
                      hasLiveCoopSync && hasStickerThrottling && hasCameraRollExport;
 console.log(`✅ PASS 9 RESULT: ${pass9Success ? 'PASSED' : 'FAILED'}\n`);
 
+// -----------------------------------------------------------------------------
+// PASS 10: ROOM STATUS RIBBON NON-TRUNCATION & RIBBON WEAVE / AIR-MAIL UPGRADE AUDIT
+// -----------------------------------------------------------------------------
+console.log('--- PASS 10: ROOM STATUS RIBBON NON-TRUNCATION & RIBBON WEAVE / AIR-MAIL UPGRADE AUDIT ---');
+
+const noStatusEllipsis = !/#room-status-text\s*\{[^}]*text-overflow:\s*ellipsis/.test(cssContent) &&
+                         cssContent.includes('.room-ribbon.is-active-room .room-ribbon-left') &&
+                         cssContent.includes('.room-ribbon.is-active-room .room-ribbon-actions') &&
+                         freshAppContent.includes("roomControlsBar.classList.add('is-active-room')") &&
+                         freshRoomContent.includes("message: 'Waiting for partner'");
+console.log(`  ✓ Room status ribbon non-truncation & mobile 2-row stack: ${noStatusEllipsis ? 'Verified' : 'Missing'}`);
+
+const hasUpgradedRibbonAndAirmail = freshExportContent.includes('drawWovenRibbonRail') &&
+                                     freshExportContent.includes('drawMiniCoquetteBow') &&
+                                     freshExportContent.includes('drawAirMailFooterStamps') &&
+                                     cssContent.includes('.photobooth-strip.frame-ribbon::before') &&
+                                     cssContent.includes('.photobooth-strip.frame-ribbon::after') &&
+                                     cssContent.includes('.photobooth-strip.frame-airmail::before') &&
+                                     cssContent.includes('.photobooth-strip.frame-airmail::after') &&
+                                     cssContent.includes('.thumb-airmail::after');
+console.log(`  ✓ Upgraded Ribbon Weave & Vintage Air-Mail (CSS + Thumbnails + Canvas): ${hasUpgradedRibbonAndAirmail ? 'Verified' : 'Missing'}`);
+
+const pass10Success = noStatusEllipsis && hasUpgradedRibbonAndAirmail;
+console.log(`✅ PASS 10 RESULT: ${pass10Success ? 'PASSED' : 'FAILED'}\n`);
+
 
 console.log('================================================================');
 console.log('OVERALL QA STATUS:');
@@ -473,4 +498,5 @@ console.log(`Pass 6 (Mobile Overhaul & Room Sync):${pass6Success ? 'PASSED' : 'F
 console.log(`Pass 7 (Low-Latency & State Sync):  ${pass7Success ? 'PASSED' : 'FAILED'}`);
 console.log(`Pass 8 (App-Switch & Silent Recon): ${pass8Success ? 'PASSED' : 'FAILED'}`);
 console.log(`Pass 9 (WYSIWYG 1:1, Co-Op & Export):${pass9Success ? 'PASSED' : 'FAILED'}`);
+console.log(`Pass 10 (Room Status & Frame Craft):${pass10Success ? 'PASSED' : 'FAILED'}`);
 console.log('================================================================');

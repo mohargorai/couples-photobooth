@@ -293,75 +293,107 @@ class PhotoboothExporter {
         break;
 
       case 'ribbon':
-        // 5. Satin Ribbon Weave
-        ctx.fillStyle = '#FFF7FA';
+        // 5. Satin Ribbon Weave (Over-Under Braided Satin Rails + Corner Coquette Bows)
+        ctx.fillStyle = '#FFF8FA';
         ctx.fillRect(0, 0, W, H);
 
-        // Left & right woven ribbon strips
-        ctx.fillStyle = '#FFD1DC';
-        ctx.fillRect(10, 0, 26, H);
-        ctx.fillRect(W - 36, 0, 26, H);
-
+        // Delicate inner white paper panel
+        ctx.fillStyle = '#FFFFFF';
+        this.roundedRectPath(ctx, 43, 24, W - 86, H - 48, 12);
+        ctx.fill();
         ctx.strokeStyle = '#5A3E42';
-        ctx.lineWidth = 2;
-        ctx.strokeRect(10, 0, 26, H);
-        ctx.strokeRect(W - 36, 0, 26, H);
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
 
-        // Ribbon stitches
-        ctx.strokeStyle = '#FFFFFF';
-        ctx.lineWidth = 2;
-        ctx.setLineDash([6, 6]);
-        ctx.beginPath();
-        ctx.moveTo(23, 0); ctx.lineTo(23, H);
-        ctx.moveTo(W - 23, 0); ctx.lineTo(W - 23, H);
+        // Subtle inner blush silk running stitch inside frame edge
+        ctx.save();
+        ctx.strokeStyle = 'rgba(244, 143, 177, 0.65)';
+        ctx.lineWidth = 1.8;
+        ctx.setLineDash([8, 6]);
+        this.roundedRectPath(ctx, 46, 27, W - 92, H - 54, 10);
         ctx.stroke();
         ctx.setLineDash([]);
+        ctx.restore();
 
-        // Inner frame
+        // Top & bottom satin ribbon accent bands
+        ctx.save();
+        ctx.fillStyle = '#FFD1DC';
+        this.roundedRectPath(ctx, 48, 8, W - 96, 12, 6);
+        ctx.fill();
         ctx.strokeStyle = '#5A3E42';
-        ctx.lineWidth = 2.5;
-        this.roundedRectPath(ctx, 42, 20, W - 84, H - 40, 10);
+        ctx.lineWidth = 1.5;
         ctx.stroke();
+        this.roundedRectPath(ctx, 48, H - 20, W - 96, 12, 6);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        // Woven braided satin rails on left and right margins
+        this.drawWovenRibbonRail(ctx, 7, 22, 32, H - 44, true);
+        this.drawWovenRibbonRail(ctx, W - 39, 22, 32, H - 44, false);
+
+        // Hand-sketched corner coquette bows tying off both woven rails
+        this.drawMiniCoquetteBow(ctx, 24, 28, 0.65);
+        this.drawMiniCoquetteBow(ctx, W - 24, 28, 0.65);
+        this.drawMiniCoquetteBow(ctx, 24, H - 28, 0.68);
+        this.drawMiniCoquetteBow(ctx, W - 24, H - 28, 0.68);
         break;
 
       case 'airmail':
-        // 6. Vintage Air-Mail Love Letter
+        // 6. Vintage Air-Mail Love Letter (Full 4-Sided Border + Postmark & Love Stamp)
         ctx.fillStyle = '#FFFDF8';
         ctx.fillRect(0, 0, W, H);
 
-        // Diagonal alternating red & baby pink stripes border
-        const stripeW = 20;
-        const stripeH = 36;
+        // Seamless 45-deg alternating Berry Red, Cream & Vintage Postal Blue border stripes across full perimeter
         ctx.save();
-        for (let i = -100; i < W + H; i += stripeW * 2) {
+        const stripeW = 18;
+        const stripeCycle = 64;
+        for (let i = -H; i < W + H; i += stripeCycle) {
+          // Soft Berry Red stripe
           ctx.fillStyle = '#D85A67';
           ctx.beginPath();
           ctx.moveTo(i, 0);
           ctx.lineTo(i + stripeW, 0);
-          ctx.lineTo(i - stripeH + stripeW, stripeH);
-          ctx.lineTo(i - stripeH, stripeH);
+          ctx.lineTo(i - H + stripeW, H);
+          ctx.lineTo(i - H, H);
           ctx.closePath();
           ctx.fill();
 
-          ctx.fillStyle = '#FFD1DC';
+          // Vintage Air-Mail Slate Blue stripe
+          const blueStart = i + stripeCycle / 2;
+          ctx.fillStyle = '#7393B3';
           ctx.beginPath();
-          ctx.moveTo(i + stripeW, 0);
-          ctx.lineTo(i + stripeW * 2, 0);
-          ctx.lineTo(i - stripeH + stripeW * 2, stripeH);
-          ctx.lineTo(i - stripeH + stripeW, stripeH);
+          ctx.moveTo(blueStart, 0);
+          ctx.lineTo(blueStart + stripeW, 0);
+          ctx.lineTo(blueStart - H + stripeW, H);
+          ctx.lineTo(blueStart - H, H);
           ctx.closePath();
           ctx.fill();
         }
         ctx.restore();
 
-        // Inner clean paper card
-        ctx.fillStyle = '#FFFFFF';
+        // Crisp Vintage Cream Letter Paper Card inside perimeter ring
+        ctx.fillStyle = '#FFFDF8';
         this.roundedRectPath(ctx, 24, 24, W - 48, H - 48, 8);
         ctx.fill();
 
         ctx.strokeStyle = '#5A3E42';
-        ctx.lineWidth = 2.5;
-        ctx.strokeRect(24, 24, W - 48, H - 48);
+        ctx.lineWidth = 2.4;
+        this.roundedRectPath(ctx, 24, 24, W - 48, H - 48, 8);
+        ctx.stroke();
+
+        // Delicate inner postal hairline rule
+        ctx.save();
+        ctx.strokeStyle = 'rgba(115, 147, 179, 0.35)';
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([5, 5]);
+        this.roundedRectPath(ctx, 32, 32, W - 64, H - 64, 5);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+
+        // Bottom corner postmark & perforated coquette postage stamp in footer zone
+        this.drawAirMailFooterStamps(ctx, W, H);
         break;
 
       case 'watercolor':
@@ -436,6 +468,252 @@ class PhotoboothExporter {
     ctx.beginPath();
     ctx.arc(cx, cy, r, 0, Math.PI * 2);
     ctx.fill();
+  }
+
+  /**
+   * Draw vertical interlaced 3D over-under satin ribbon weave rail
+   */
+  drawWovenRibbonRail(ctx, rx, ry, rw, rh, eyeletsOnRight = true) {
+    ctx.save();
+    ctx.fillStyle = '#FFEBF0';
+    this.roundedRectPath(ctx, rx, ry, rw, rh, 10);
+    ctx.fill();
+
+    ctx.save();
+    ctx.beginPath();
+    this.roundedRectPath(ctx, rx, ry, rw, rh, 10);
+    ctx.clip();
+
+    const drawRibbonBand = (x1, y1, x2, y2, fill, sheen) => {
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = 'rgba(90, 62, 66, 0.16)';
+      ctx.lineWidth = 14;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1 + 1.5);
+      ctx.lineTo(x2, y2 + 1.5);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#5A3E42';
+      ctx.lineWidth = 12.5;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      ctx.strokeStyle = fill;
+      ctx.lineWidth = 9.5;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      ctx.strokeStyle = sheen;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    const step = 48;
+    const xL = rx + 5;
+    const xR = rx + rw - 5;
+
+    for (let y = ry - step; y < ry + rh + step; y += step) {
+      const midY = y + step / 2;
+      const botY = y + step;
+
+      drawRibbonBand(xL, y, xR, midY, '#FFD1DC', '#FFF7FA');
+      drawRibbonBand(xR, y, xL, midY, '#F49BB0', '#FFE4EC');
+
+      drawRibbonBand(xL, midY, xR, botY, '#F49BB0', '#FFE4EC');
+      drawRibbonBand(xR, midY, xL, botY, '#FFD1DC', '#FFF7FA');
+    }
+
+    ctx.restore();
+
+    ctx.strokeStyle = '#5A3E42';
+    ctx.lineWidth = 1.6;
+    this.roundedRectPath(ctx, rx, ry, rw, rh, 10);
+    ctx.stroke();
+
+    const eyeletX = eyeletsOnRight ? rx + rw : rx;
+    for (let y = ry + 12; y < ry + rh - 10; y += step / 2) {
+      ctx.fillStyle = '#FFFFFF';
+      ctx.strokeStyle = '#5A3E42';
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.arc(eyeletX, y, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  /**
+   * Draw dainty hand-sketched coquette satin bow
+   */
+  drawMiniCoquetteBow(ctx, cx, cy, scale = 0.75) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(scale, scale);
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = '#5A3E42';
+    ctx.lineWidth = 2.2;
+
+    ctx.fillStyle = '#FFCCD7';
+    ctx.beginPath();
+    ctx.moveTo(-4, 4);
+    ctx.bezierCurveTo(-10, 14, -18, 24, -22, 30);
+    ctx.lineTo(-14, 27);
+    ctx.lineTo(-10, 32);
+    ctx.bezierCurveTo(-6, 22, -2, 12, -1, 5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(4, 4);
+    ctx.bezierCurveTo(10, 14, 18, 24, 22, 30);
+    ctx.lineTo(14, 27);
+    ctx.lineTo(10, 32);
+    ctx.bezierCurveTo(6, 22, 2, 12, 1, 5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#FFD1DC';
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.bezierCurveTo(-16, -18, -32, -14, -30, 0);
+    ctx.bezierCurveTo(-28, 12, -12, 12, 0, 3);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.bezierCurveTo(16, -18, 32, -14, 30, 0);
+    ctx.bezierCurveTo(28, 12, 12, 12, 0, 3);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.strokeStyle = '#FFF8FA';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(-8, -3);
+    ctx.quadraticCurveTo(-18, -8, -22, -2);
+    ctx.moveTo(8, -3);
+    ctx.quadraticCurveTo(18, -8, 22, -2);
+    ctx.stroke();
+
+    ctx.fillStyle = '#D85A67';
+    ctx.strokeStyle = '#5A3E42';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(0, 1, 5.5, 6.2, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  /**
+   * Draw vintage Par Avion postmark & perforated coquette love stamp in Air-Mail footer
+   */
+  drawAirMailFooterStamps(ctx, W, H) {
+    ctx.save();
+    const pmX = 128;
+    const pmY = H - 102;
+    ctx.strokeStyle = 'rgba(115, 147, 179, 0.72)';
+    ctx.fillStyle = 'rgba(115, 147, 179, 0.8)';
+    ctx.lineCap = 'round';
+
+    ctx.lineWidth = 1.8;
+    for (let k = -1; k <= 2; k++) {
+      const ly = pmY + k * 9 - 4;
+      ctx.beginPath();
+      ctx.moveTo(46, ly);
+      ctx.bezierCurveTo(60, ly - 5, 72, ly + 5, 86, ly);
+      ctx.stroke();
+    }
+
+    ctx.translate(pmX, pmY);
+    ctx.rotate(-0.16);
+
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.arc(0, 0, 38, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.arc(0, 0, 27, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.font = 'bold 10px Nunito, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('PAR AVION', 0, -32);
+    ctx.fillText('AIR MAIL', 0, 32);
+
+    ctx.fillStyle = 'rgba(216, 90, 103, 0.78)';
+    ctx.beginPath();
+    ctx.moveTo(0, -3);
+    ctx.bezierCurveTo(-5, -10, -14, -5, -11, 3);
+    ctx.bezierCurveTo(-8, 9, 0, 14, 0, 14);
+    ctx.bezierCurveTo(0, 14, 8, 9, 11, 3);
+    ctx.bezierCurveTo(14, -5, 5, -10, 0, -3);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    const sx = W - 134;
+    const sy = H - 152;
+    const sw = 84;
+    const sh = 98;
+    const toothR = 5;
+
+    ctx.translate(sx + sw / 2, sy + sh / 2);
+    ctx.rotate(0.06);
+    ctx.translate(-sw / 2, -sh / 2);
+
+    ctx.fillStyle = '#FFFFFF';
+    ctx.strokeStyle = '#5A3E42';
+    ctx.lineWidth = 1.5;
+    ctx.fillRect(0, 0, sw, sh);
+    ctx.strokeRect(0, 0, sw, sh);
+
+    ctx.fillStyle = '#FFFDF8';
+    for (let x = 8; x <= sw - 8; x += 12) {
+      this.drawOrganicDot(ctx, x, 0, toothR * 0.65);
+      this.drawOrganicDot(ctx, x, sh, toothR * 0.65);
+    }
+    for (let y = 10; y <= sh - 10; y += 12) {
+      this.drawOrganicDot(ctx, 0, y, toothR * 0.65);
+      this.drawOrganicDot(ctx, sw, y, toothR * 0.65);
+    }
+
+    ctx.fillStyle = '#FFEBF0';
+    ctx.fillRect(9, 9, sw - 18, sh - 18);
+    ctx.strokeStyle = '#D85A67';
+    ctx.lineWidth = 1.6;
+    ctx.strokeRect(9, 9, sw - 18, sh - 18);
+
+    ctx.fillStyle = '#D85A67';
+    ctx.font = 'bold 10px Nunito, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('AIR MAIL', sw / 2, 23);
+
+    this.drawMiniWhiteRose(ctx, sw / 2, 54, 15);
+
+    ctx.fillStyle = '#5A3E42';
+    ctx.font = 'bold 9px Nunito, sans-serif';
+    ctx.fillText('WITH LOVE', sw / 2, 82);
+    ctx.restore();
   }
 
   drawFooter(ctx, W, H, footerY, caption, dateText, fontFamily = 'Caveat', inkColor = '#5A3E42', frameStyle = 'classic') {
